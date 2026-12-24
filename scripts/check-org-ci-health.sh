@@ -11,6 +11,8 @@ branch_param=$(jq -nr --arg value "$branch" '$value | @uri')
 
 failures=0
 checked=0
+response_file=$(mktemp)
+trap 'rm -f "$response_file"' EXIT
 
 write_line() {
   printf '%s\n' "$1"
@@ -31,15 +33,16 @@ while IFS=$'\t' read -r repository workflow; do
       "$fixture_file")
   else
     request_failed=0
-    response=$(curl --fail-with-body --silent --show-error --write-out '\n%{http_code}' \
+    # Write the body to a file: curl discards the bodies of retried attempts there, but not on stdout.
+    : > "$response_file"
+    http_status=$(curl --fail-with-body --silent --show-error --output "$response_file" --write-out '%{http_code}' \
       --retry 3 --retry-delay 2 \
       -H 'Accept: application/vnd.github+json' \
       -H 'User-Agent: shippercli-org-ci-health' \
       -H 'X-GitHub-Api-Version: 2022-11-28' \
       -H "Authorization: Bearer ${GITHUB_TOKEN:?GITHUB_TOKEN is required}" \
       "${api_url}/repos/${repository}/actions/workflows/${workflow}/runs?per_page=1&status=completed&branch=${branch_param}") || request_failed=1
-    http_status=${response##*$'\n'}
-    response=${response%$'\n'*}
+    response=$(<"$response_file")
     if [[ "$http_status" == 401 ]]; then
       write_line '::error::GitHub authentication failed (HTTP 401). Replace ORG_CI_HEALTH_TOKEN with a valid token granting Actions read access to the monitored repositories.'
       exit 1
