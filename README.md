@@ -55,6 +55,7 @@ jobs:
   deploy:
     uses: shippercli/actions/.github/workflows/shipper.yml@7ad2891b252cab825bfc16b52aa12015552d5437
     with:
+      project: myapp
       cpanel_hostname: ${{ vars.CPANEL_HOSTNAME }}
       providers: |
         shippercli/provider-cpanel:^1.0
@@ -62,6 +63,8 @@ jobs:
       CPANEL_ACCOUNT_USERNAME: ${{ secrets.CPANEL_USERNAME }}
       CPANEL_API_TOKEN: ${{ secrets.CPANEL_API_TOKEN }}
 ```
+
+Set `project` to a project name from your `shipper.yml`. The plan and deploy jobs need it, and use the `production` profile unless you set `profile`.
 
 ## With Specific Project/Profile
 
@@ -146,8 +149,8 @@ Test the action locally:
 shipper validate
 
 # Preview changes
-shipper plan --project=myapp --profile=production
+shipper plan myapp --profile=production
 
 # Deploy (add --force to skip confirmation)
-shipper apply --project=myapp --profile=production --force
+shipper apply myapp --profile=production --force
 ```
