@@ -46,8 +46,8 @@ The `providers` value contains one Composer package per line. Each package may i
 | Input | Required | Default | Description |
 | --- | --- | --- | --- |
 | `command` | Yes | - | `validate`, `plan`, `apply`, `status`, `logs`, `rollback`, or `destroy` |
-| `project` | No | - | Project name from `shipper.yml` |
-| `profile` | No | - | Deployment profile |
+| `project` | Except for `validate` | - | Project name from `shipper.yml` |
+| `profile` | No | - | Deployment profile. Shipper uses `production` when omitted |
 | `force` | No | `false` | Skip confirmation prompts |
 | `release` | No | - | Provider release identifier for rollback |
 | `lines` | No | - | Maximum log lines |
